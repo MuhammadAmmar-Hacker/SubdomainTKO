@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SUBDOMAIN TAKEN OVER</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+    body {
+      background: #000000;
+      background-image: 
+        radial-gradient(circle at 20% 30%, rgba(0, 255, 65, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(0, 255, 65, 0.06) 0%, transparent 40%),
+        repeating-linear-gradient(0deg, rgba(0, 255, 65, 0.02) 0px, rgba(0, 255, 65, 0.02) 1px, transparent 1px, transparent 3px);
+      font-family: 'Share Tech Mono', 'Courier New', 'Fira Code', monospace;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      color: #00ff41;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Scanline overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.35) 0px,
+        rgba(0, 0, 0, 0.35) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* CRT flicker */
+    body::after {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 255, 65, 0.02);
+      animation: flicker 0.15s infinite;
+      pointer-events: none;
+      z-index: 998;
+    }
+
+    @keyframes flicker {
+      0% { opacity: 0.1; }
+      50% { opacity: 0.3; }
+      100% { opacity: 0.1; }
+    }
+
+    .terminal {
+      max-width: 900px;
+      width: 100%;
+      background: rgba(0, 0, 0, 0.92);
+      border: 2px solid #00ff41;
+      border-radius: 12px;
+      box-shadow: 
+        0 0 15px rgba(0, 255, 65, 0.6),
+        0 0 40px rgba(0, 255, 65, 0.3),
+        0 0 80px rgba(0, 255, 65, 0.1),
+        inset 0 0 30px rgba(0, 255, 65, 0.08);
+      padding: 2rem 2.5rem;
+      position: relative;
+      animation: borderPulse 2s infinite ease-in-out;
+    }
+
+    @keyframes borderPulse {
+      0%, 100% { box-shadow: 0 0 15px rgba(0, 255, 65, 0.6), 0 0 40px rgba(0, 255, 65, 0.3), 0 0 80px rgba(0, 255, 65, 0.1), inset 0 0 30px rgba(0, 255, 65, 0.08); }
+      50% { box-shadow: 0 0 25px rgba(0, 255, 65, 0.9), 0 0 60px rgba(0, 255, 65, 0.5), 0 0 120px rgba(0, 255, 65, 0.2), inset 0 0 45px rgba(0, 255, 65, 0.15); }
+    }
+
+    /* Terminal top bar */
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 1.8rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid rgba(0, 255, 65, 0.3);
+    }
+
+    .terminal-bar .circle {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #00ff41;
+      box-shadow: 0 0 8px #00ff41;
+    }
+
+    .terminal-bar .circle.red { background: #ff0040; box-shadow: 0 0 8px #ff0040; }
+    .terminal-bar .circle.yellow { background: #ffcc00; box-shadow: 0 0 8px #ffcc00; }
+
+    .terminal-bar .title {
+      margin-left: auto;
+      font-size: 0.8rem;
+      color: rgba(0, 255, 65, 0.7);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* ASCII banner */
+    .ascii-banner {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(0.55rem, 2vw, 0.9rem);
+      line-height: 1.25;
+      color: #00ff41;
+      text-shadow: 0 0 8px rgba(0, 255, 65, 0.8), 0 0 20px rgba(0, 255, 65, 0.4);
+      white-space: pre;
+      overflow-x: auto;
+      margin-bottom: 2rem;
+      letter-spacing: 1px;
+      animation: textGlow 2.5s infinite ease-in-out;
+    }
+
+    @keyframes textGlow {
+      0%, 100% { text-shadow: 0 0 8px rgba(0, 255, 65, 0.8), 0 0 20px rgba(0, 255, 65, 0.4); }
+      50% { text-shadow: 0 0 15px rgba(0, 255, 65, 1), 0 0 40px rgba(0, 255, 65, 0.7), 0 0 60px rgba(0, 255, 65, 0.3); }
+    }
+
+    /* Main hacked message */
+    .hacked-title {
+      font-size: clamp(1.4rem, 5vw, 2.8rem);
+      font-weight: bold;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      color: #ff0040;
+      text-shadow: 
+        0 0 10px #ff0040,
+        0 0 30px #ff0040,
+        0 0 60px #ff0040,
+        0 0 100px rgba(255, 0, 64, 0.5);
+      margin: 1.5rem 0;
+      animation: glitch 3s infinite;
+      position: relative;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    @keyframes glitch {
+      0%, 90%, 100% { transform: translate(0); }
+      92% { transform: translate(-3px, 2px); }
+      94% { transform: translate(3px, -2px); }
+      96% { transform: translate(-2px, -1px); }
+      98% { transform: translate(2px, 1px); }
+    }
+
+    .hacked-title .line1 {
+      display: block;
+      font-size: 0.65em;
+      letter-spacing: 6px;
+      color: #00ff41;
+      text-shadow: 0 0 10px #00ff41, 0 0 25px #00ff41;
+      margin-bottom: 0.3rem;
+      animation: none;
+    }
+
+    /* Subdomain box */
+    .subdomain-box {
+      background: rgba(0, 255, 65, 0.05);
+      border: 1px dashed #00ff41;
+      border-radius: 8px;
+      padding: 1.2rem 1.5rem;
+      margin: 1.8rem 0;
+      text-align: center;
+      box-shadow: inset 0 0 25px rgba(0, 255, 65, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .subdomain-box::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0, 255, 65, 0.15), transparent);
+      animation: scan 3s infinite;
+    }
+
+    @keyframes scan {
+      0% { left: -100%; }
+      100% { left: 100%; }
+    }
+
+    .subdomain-box .label {
+      font-size: 0.75rem;
+      color: rgba(0, 255, 65, 0.6);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 0.6rem;
+      display: block;
+    }
+
+    .subdomain-box .domain {
+      font-size: clamp(1rem, 3.5vw, 1.8rem);
+      font-weight: bold;
+      color: #00ff41;
+      text-shadow: 0 0 15px rgba(0, 255, 65, 0.9), 0 0 35px rgba(0, 255, 65, 0.5);
+      letter-spacing: 1px;
+      word-break: break-all;
+      display: block;
+      position: relative;
+      z-index: 2;
+    }
+
+    .subdomain-box .domain .slash {
+      color: #ff0040;
+      text-shadow: 0 0 15px #ff0040;
+    }
+
+    /* Message lines */
+    .message-lines {
+      margin: 2rem 0;
+      font-size: clamp(0.75rem, 2vw, 0.95rem);
+      line-height: 2;
+      letter-spacing: 0.5px;
+    }
+
+    .message-lines .line {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.8rem;
+      margin-bottom: 0.6rem;
+      animation: fadeIn 1s ease forwards;
+      opacity: 0;
+    }
+
+    .message-lines .line:nth-child(1) { animation-delay: 0.3s; }
+    .message-lines .line:nth-child(2) { animation-delay: 0.6s; }
+    .message-lines .line:nth-child(3) { animation-delay: 0.9s; }
+    .message-lines .line:nth-child(4) { animation-delay: 1.2s; }
+    .message-lines .line:nth-child(5) { animation-delay: 1.5s; }
+    .message-lines .line:nth-child(6) { animation-delay: 1.8s; }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    .message-lines .prompt {
+      color: #00ff41;
+      font-weight: bold;
+      white-space: nowrap;
+      text-shadow: 0 0 8px #00ff41;
+    }
+
+    .message-lines .text {
+      color: #c8ffc8;
+      text-shadow: 0 0 5px rgba(0, 255, 65, 0.5);
+    }
+
+    .message-lines .text .red {
+      color: #ff0040;
+      text-shadow: 0 0 8px #ff0040;
+      font-weight: bold;
+    }
+
+    .message-lines .text .white {
+      color: #ffffff;
+      text-shadow: 0 0 6px #ffffff;
+    }
+
+    /* Warning box */
+    .warning-box {
+      background: rgba(255, 0, 64, 0.08);
+      border-left: 4px solid #ff0040;
+      border-radius: 0 8px 8px 0;
+      padding: 1.2rem 1.5rem;
+      margin: 2rem 0;
+      box-shadow: 0 0 20px rgba(255, 0, 64, 0.2);
+      animation: warningPulse 2s infinite ease-in-out;
+    }
+
+    @keyframes warningPulse {
+      0%, 100% { box-shadow: 0 0 15px rgba(255, 0, 64, 0.2); }
+      50% { box-shadow: 0 0 30px rgba(255, 0, 64, 0.5); }
+    }
+
+    .warning-box .w-title {
+      color: #ff0040;
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-shadow: 0 0 10px #ff0040;
+      font-weight: bold;
+    }
+
+    .warning-box .w-text {
+      color: #ffaaaa;
+      font-size: clamp(0.75rem, 2vw, 0.9rem);
+      line-height: 1.7;
+      letter-spacing: 0.5px;
+    }
+
+    /* Blinking cursor at bottom */
+    .cursor-line {
+      margin-top: 1.8rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid rgba(0, 255, 65, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      color: rgba(0, 255, 65, 0.8);
+    }
+
+    .cursor-line .cursor {
+      display: inline-block;
+      width: 10px;
+      height: 1.2em;
+      background: #00ff41;
+      box-shadow: 0 0 10px #00ff41;
+      animation: blink 1s step-end infinite;
+      vertical-align: middle;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* Signature */
+    .signature {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: 0.75rem;
+      color: rgba(0, 255, 65, 0.5);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .signature .glow {
+      color: #00ff41;
+      text-shadow: 0 0 12px #00ff41;
+      font-weight: bold;
+      font-size: 0.9rem;
+      letter-spacing: 3px;
+    }
+
+    @media (max-width: 600px) {
+      .terminal {
+        padding: 1.2rem 1rem;
+      }
+      .hacked-title {
+        letter-spacing: 2px;
+      }
+      .ascii-banner {
+        font-size: 0.45rem;
+      }
+      .subdomain-box {
+        padding: 1rem;
+      }
+      .message-lines {
+        font-size: 0.7rem;
+      }
+      .cursor-line {
+        font-size: 0.7rem;
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="terminal">
+    <!-- Top bar -->
+    <div class="terminal-bar">
+      <span class="circle red"></span>
+      <span class="circle yellow"></span>
+      <span class="circle"></span>
+      <span class="title">root@exploit:~#</span>
+    </div>
+
+    <!-- ASCII Banner -->
+    <div class="ascii-banner">
+ ███████╗██╗   ██╗██████╗ ██████╗  ██████╗ ███╗   ███╗ █████╗ ██╗███╗   ██╗
+ ██╔════╝██║   ██║██╔══██╗██╔══██╗██╔═══██╗████╗ ████║██╔══██╗██║████╗  ██║
+ ███████╗██║   ██║██████╔╝██║  ██║██║   ██║██╔████╔██║███████║██║██╔██╗ ██║
+ ╚════██║██║   ██║██╔══██╗██║  ██║██║   ██║██║╚██╔╝██║██╔══██║██║██║╚██╗██║
+ ███████║╚██████╔╝██████╔╝██████╔╝╚██████╔╝██║ ╚═╝ ██║██║  ██║██║██║ ╚████║
+ ╚══════╝ ╚═════╝ ╚═════╝ ╚═════╝  ╚═════╝ ╚═╝     ╚═╝╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝
+
+        ████████╗ █████╗ ██╗  ██╗███████╗███╗   ██╗     ██████╗ ██╗   ██╗███████╗██████╗ 
+        ╚══██╔══╝██╔══██╗██║ ██╔╝██╔════╝████╗  ██║    ██╔═══██╗██║   ██║██╔════╝██╔══██╗
+           ██║   ███████║█████╔╝ █████╗  ██╔██╗ ██║    ██║   ██║██║   ██║█████╗  ██████╔╝
+           ██║   ██╔══██║██╔═██╗ ██╔══╝  ██║╚██╗██║    ██║   ██║╚██╗ ██╔╝██╔══╝  ██╔══██╗
+           ██║   ██║  ██║██║  ██╗███████╗██║ ╚████║    ╚██████╔╝ ╚████╔╝ ███████╗██║  ██║
+           ╚═╝   ╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═══╝     ╚═════╝   ╚═══╝  ╚══════╝╚═╝  ╚═╝
+    </div>
+
+    <!-- Main hacked title -->
+    <div class="hacked-title">
+      <span class="line1">⚠ SUBDOMAIN HAS BEEN ⚠</span>
+      TAKEN OVER
+    </div>
+
+    <!-- Subdomain display -->
+    <div class="subdomain-box">
+      <span class="label">// compromised subdomain //</span>
+      <span class="domain">vulnerable-sub<span class="slash">.</span>yourdomain<span class="slash">.</span>com</span>
+    </div>
+
+    <!-- Terminal message lines -->
+    <div class="message-lines">
+      <div class="line">
+        <span class="prompt">[root@exploit]#</span>
+        <span class="text">dns enumeration complete · <span class="red">CNAME record dangling</span></span>
+      </div>
+      <div class="line">
+        <span class="prompt">[root@exploit]#</span>
+        <span class="text">target → <span class="white">ghost-bucket.s3.amazonaws.com</span> · <span class="red">unclaimed</span></span>
+      </div>
+      <div class="line">
+        <span class="prompt">[root@exploit]#</span>
+        <span class="text">uploading payload ... <span class="red">[████████████] 100%</span></span>
+      </div>
+      <div class="line">
+        <span class="prompt">[root@exploit]#</span>
+        <span class="text">serving malicious content on <span class="white">http://vulnerable-sub.yourdomain.com</span></span>
+      </div>
+      <div class="line">
+        <span class="prompt">[root@exploit]#</span>
+        <span class="text">HTTP 200 OK · <span class="red">TAKEOVER CONFIRMED</span> ✓</span>
+      </div>
+      <div class="line">
+        <span class="prompt">[root@exploit]#</span>
+        <span class="text">no authorization required · <span class="white">this is a demonstration</span></span>
+      </div>
+    </div>
+
+    <!-- Warning box -->
+    <div class="warning-box">
+      <div class="w-title">
+        <span>☠</span> SECURITY BREACH NOTICE
+      </div>
+      <div class="w-text">
+        This subdomain was hijacked due to a <strong style="color:#ff6b6b;">dangling DNS record</strong>.
+        The original resource has been deprovisioned, but the CNAME entry still points to it.
+        An attacker claimed the resource and is now serving arbitrary content.
+      </div>
+    </div>
+
+    <!-- Blinking cursor -->
+    <div class="cursor-line">
+      <span>root@exploit:~#</span>
+      <span class="cursor"></span>
+      <span style="color: rgba(0,255,65,0.5);">_ awaiting next command...</span>
+    </div>
+
+    <!-- Signature -->
+    <div class="signature">
+      <span class="glow">// Bug Hunting - The D Boy //</span><br>
+      demonstration page · no real subdomains were harmed
+    </div>
+  </div>
+</body>
+</html>
